@@ -1,46 +1,79 @@
 #include <stdlib.h>
 #include "stack.h"
 
-int push(Node **top, int value)
+OBJ *push(OBJ *top, int data)
 {
-    Node *node = malloc(sizeof(*node));
+    OBJ *node = malloc(sizeof(OBJ));
     if (node == NULL)
-        return 0;
-    node->value = value;
-    node->next = *top;
-    *top = node;
-    return 1;
+        return NULL;
+    node->data = data;
+    node->next = top;
+    return node;
 }
 
-Node *reverse_stack(Node *top)
+OBJ *pop(OBJ *top)
 {
-    Node *result = NULL;
+    OBJ *next;
+    if (top == NULL)
+        return NULL;
+    next = top->next;
+    free(top);
+    return next;
+}
+
+OBJ *get_element(OBJ *top, int i)
+{
+    if (i < 0)
+        return NULL;
+    while (top != NULL && i > 0) {
+        top = top->next;
+        i--;
+    }
+    return top;
+}
+
+void free_stack(OBJ **top)
+{
+    while (*top != NULL)
+        *top = pop(*top);
+}
+
+OBJ *reverse_stack(OBJ *top)
+{
+    OBJ *result = NULL;
+    OBJ *node;
     while (top != NULL) {
-        Node *next = top->next;
-        top->next = result;
-        result = top;
-        top = next;
+        node = top;
+        top = top->next;
+        node->next = result;
+        result = node;
     }
     return result;
 }
 
-void free_stack(Node *top)
+OBJ *copy_stack(OBJ *top)
 {
+    OBJ *copy = NULL;
+    OBJ *node;
     while (top != NULL) {
-        Node *next = top->next;
-        free(top);
-        top = next;
+        node = push(copy, top->data);
+        if (node == NULL) {
+            free_stack(&copy);
+            return NULL;
+        }
+        copy = node;
+        top = top->next;
     }
+    return reverse_stack(copy);
 }
 
-int write_stack(FILE *file, const Node *top)
+int equal_stacks(OBJ *a, OBJ *b)
 {
-    while (top != NULL) {
-        if (fprintf(file, "%d", top->value) < 0)
+    while (a != NULL && b != NULL) {
+        if (a->data != b->data)
             return 0;
-        top = top->next;
-        if (top != NULL && fputc(' ', file) == EOF)
-            return 0;
+        a = a->next;
+        b = b->next;
     }
-    return fputc('\n', file) != EOF;
+    return a == NULL && b == NULL;
 }

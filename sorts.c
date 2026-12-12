@@ -1,26 +1,34 @@
 #include "stack.h"
 
-Node *insertion_sort(Node *top)
+OBJ *insertion_sort(OBJ *top)
 {
-    Node head = {0, NULL};  
+    OBJ *sorted = NULL;
+    OBJ *current;
+    int temp;
+
     while (top != NULL) {
-        Node *item = top;
-        Node *before = &head;
+
+        current = top;
         top = top->next;
-        while (before->next != NULL && before->next->value <= item->value)
-            before = before->next;
-        item->next = before->next;
-        before->next = item;
+        current->next = sorted;
+        sorted = current;
+
+        while (current->next != NULL && current->data > current->next->data) {
+            temp = current->data;
+            current->data = current->next->data;
+            current->next->data = temp;
+            current = current->next;
+        }
     }
-    return head.next;
+    return sorted;
 }
 
-static Node *merge(Node *left, Node *right)
+OBJ *merge(OBJ *left, OBJ *right)
 {
-    Node head = {0, NULL};
-    Node *tail = &head;
+    OBJ head = {0, NULL};
+    OBJ *tail = &head;
     while (left != NULL && right != NULL) {
-        if (left->value <= right->value) {
+        if (left->data <= right->data) {
             tail->next = left;
             left = left->next;
         } else {
@@ -29,23 +37,28 @@ static Node *merge(Node *left, Node *right)
         }
         tail = tail->next;
     }
-    tail->next = left != NULL ? left : right;
+    if (left != NULL)
+        tail->next = left;
+    else
+        tail->next = right;
     return head.next;
 }
 
-Node *merge_sort(Node *top)
+OBJ *merge_sort(OBJ *top)
 {
-    Node *middle, *fast, *right;
+    OBJ *slow, *fast, *left, *right;
     if (top == NULL || top->next == NULL)
         return top;
 
-    middle = top;
+    slow = top;
     fast = top->next;
     while (fast != NULL && fast->next != NULL) {
-        middle = middle->next;
+        slow = slow->next;
         fast = fast->next->next;
     }
-    right = middle->next;
-    middle->next = NULL;
-    return merge(merge_sort(top), merge_sort(right));
+    right = slow->next;
+    slow->next = NULL;
+    left = merge_sort(top);
+    right = merge_sort(right);
+    return merge(left, right);
 }

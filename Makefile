@@ -1,11 +1,23 @@
-CC = cc
+CC = clang
 CFLAGS = -std=c11 -O2 -Wall -Wextra -Wpedantic
+OBJECTS = main.o stack.o input.o output.o sorts.o benchmark.o
 
-lab3: main.o input.o stack.o sorts.o
-	$(CC) $(CFLAGS) -o $@ $^
+all: lab3.exe
 
-benchmark: benchmark.o input.o stack.o sorts.o
-	$(CC) $(CFLAGS) -o $@ $^
+lab3.exe: $(OBJECTS)
+	$(CC) $(CFLAGS) $(OBJECTS) -o $@
 
-main.o input.o benchmark.o: input.h
-main.o input.o stack.o sorts.o benchmark.o: stack.h
+%.o: %.c stack.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+run: lab3.exe
+	./lab3.exe
+
+clean:
+ifeq ($(OS),Windows_NT)
+	-del /Q $(OBJECTS) lab3.exe
+else
+	rm -f $(OBJECTS) lab3.exe
+endif
+
+.PHONY: all run clean

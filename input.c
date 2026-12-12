@@ -1,70 +1,79 @@
-#include <ctype.h>
-#include <errno.h>
 #include <limits.h>
-#include <stdint.h>
-#include <stdlib.h>
-#include <string.h>
-#include "input.h"
+#include <ctype.h>
+#include "stack.h"
 
-int read_line(FILE *file, char **line)
+int read_integer(FILE *file, int *ch, int *value)
 {
-    size_t capacity = 256, used = 0;
-    char *buffer = malloc(capacity);
-    *line = NULL;
-    if (buffer == NULL)
-        return -1;
+    int negative = *ch == '-';
+    int digit, number = 0;
+    int limit = negative ? INT_MIN : -INT_MAX;
 
-    while (fgets(buffer + used, 256, file) != NULL) {
-        used += strlen(buffer + used);
-        if (used > 0 && buffer[used - 1] == '\n')
-            break;
-        if (capacity > SIZE_MAX / 2) {
-            free(buffer);
-            return -1;
-        }
-        if (capacity - used < 256) {
-            char *larger = realloc(buffer, capacity * 2);
-            if (larger == NULL) {
-                free(buffer);
-                return -1;
-            }
-            buffer = larger;
-            capacity *= 2;
-        }
+    if (*ch == '-' || *ch == '+')
+        *ch = fgetc(file);
+    if (!isdigit(*ch))
+        return 0;
+
+    while (isdigit(*ch)) {
+        digit = *ch - '0';
+        if (number < (limit + digit) / 10)
+            return 0;
+        number = number * 10 - digit;
+        *ch = fgetc(file);
     }
-    if (ferror(file) || used == 0) {
-        free(buffer);
-        return ferror(file) ? -1 : 0;
-    }
-    *line = buffer;
+    if (*ch != EOF && !isspace(*ch))
+        return 0;
+    *value = negative ? number : -number;
     return 1;
 }
 
-int parse_stack(const char *line, Node **top)
+int read_stack(FILE *file, OBJ **top)
 {
-    Node *result = NULL;
+    int ch = fgetc(file);
+    int number;
+    OBJ *node;
     *top = NULL;
-    while (*line != '\0') {
-        char *end;
-        long value;
-        while (isspace((unsigned char)*line))
-            line++;
-        if (*line == '\0')
-            break;
-        errno = 0;
-        value = strtol(line, &end, 10);
-        if (end == line || errno == ERANGE || value < INT_MIN || value > INT_MAX ||
-            (*end != '\0' && !isspace((unsigned char)*end))) {
-            free_stack(result);
-            return 0;
-        }
-        if (!push(&result, (int)value)) {
-            free_stack(result);
-            return -1;
-        }
-        line = end;
-    }
+    if (ch == EOF)
+        return ferror(file) ? ERROR_INPUT : END_INPUT;
 
-    *top = reverse_stack(result);
-    return *top != NULL;
+    while (ch != '\n' && ch != EOF) {
+        if (isspace(ch)) {
+            ch = fgetc(file);
+            continue;
+        }
+        if (!read_integer(file, &ch, &number)) {
+            while (ch != '\n' && ch != EOF)
+                ch = fgetc(file);
+            free_stack(top);
+            return ferror(file) ? ERROR_INPUT : INVALID;
+        }
+        node = push(*top, number);
+        if (node == NULL) {
+            free_stack(top);
+            return ERROR_INPUT;
+        }
+        *top = node;
+    }
+    if (ferror(file)) {
+        free_stack(top);
+        return ERROR_INPUT;
+    }
+    if (*top == NULL)
+        return INVALID;
+
+    *top = reverse_stack(*top);
+    return OK;
+}
+
+int read_number(int *value)
+{
+    OBJ *top = NULL;
+    int status = read_stack(stdin, &top);
+    if (status != OK)
+        return status;
+    if (top->next != NULL)
+        status = INVALID;
+    else
+        *value = top->data;
+    free_stack(&top);
+    return status;
 }
