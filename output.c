@@ -1,7 +1,4 @@
 #include "stack.h"
-#ifdef _WIN32
-#include <windows.h>
-#endif
 
 int write_stack_to_file(FILE *file, OBJ *top)
 {
@@ -91,13 +88,8 @@ int save_result(OBJ *top, int choice)
     if (fclose(file) != 0)
         ok = 0;
 
-#ifdef _WIN32
-    if (ok)
-        ok = MoveFileExA("result.tmp", "result.txt", MOVEFILE_REPLACE_EXISTING);
-#else
     if (ok)
         ok = rename("result.tmp", "result.txt") == 0;
-#endif
     if (!ok)
         remove("result.tmp");
     return ok;

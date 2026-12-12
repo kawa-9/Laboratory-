@@ -1,12 +1,11 @@
 Лабораторная работа № 3. Вариант 2. Стек
 
-Сборка из папки проекта
+Сборка на macOS из папки проекта
   make
-  ./lab3.exe
-  ./lab3.exe --file result.txt
+  ./lab3
+  ./lab3 --file result.txt
 
-В PowerShell запускайте .\lab3.exe и .\lab3.exe --file result.txt.
-В Windows с MinGW можно собрать командой mingw32-make CC=gcc.
+Команда make run собирает и запускает программу.
 По умолчанию Makefile использует Clang. Для пересборки другим компилятором
 сначала выполните make clean. Файлы исходного кода имеют кодировку UTF-8.
 

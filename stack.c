@@ -3,7 +3,7 @@
 
 OBJ *push(OBJ *top, int data)
 {
-    OBJ *node = malloc(sizeof(OBJ));
+    OBJ *node = calloc(1, sizeof(OBJ));
     if (node == NULL)
         return NULL;
     node->data = data;

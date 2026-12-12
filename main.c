@@ -1,8 +1,5 @@
 #include <string.h>
 #include "stack.h"
-#ifdef _WIN32
-#include <windows.h>
-#endif
 
 int stack_menu(void)
 {
@@ -58,10 +55,6 @@ int main(int argc, char **argv)
 {
     OBJ *top = NULL;
     int choice, status;
-#ifdef _WIN32
-    SetConsoleOutputCP(CP_UTF8);
-    SetConsoleCP(CP_UTF8);
-#endif
     if (argc == 3 && strcmp(argv[1], "--file") == 0)
         return show_file(argv[2]);
     if (argc != 1) {
