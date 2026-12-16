@@ -6,6 +6,7 @@ typedef struct Node {
     struct Node *next;
 } StackNode;
 
+/* Выделяет память для одного узла и записывает в него число. */
 static StackNode *stack_node_create(int value)
 {
     StackNode *new_node;
@@ -20,6 +21,7 @@ static StackNode *stack_node_create(int value)
     return new_node;
 }
 
+/* Добавляет число на вершину стека. */
 void push(Stack *stack, int value)
 {
     StackNode *node = stack_node_create(value);
@@ -31,6 +33,7 @@ void push(Stack *stack, int value)
     stack->head = node;
 }
 
+/* Снимает вершину, записывает её число в value и возвращает 1 при успехе. */
 int pop(Stack *stack, int *value)
 {
     StackNode *node = stack->head;
@@ -42,6 +45,7 @@ int pop(Stack *stack, int *value)
     return 1;
 }
 
+/* Перекладывает все значения в другой стек в обратном порядке. */
 void transfer(Stack *from, Stack *to)
 {
     int value;
@@ -49,6 +53,7 @@ void transfer(Stack *from, Stack *to)
         push(to, value);
 }
 
+/* Снимает все элементы и освобождает память. */
 void free_stack(Stack *stack)
 {
     int value;
@@ -56,6 +61,7 @@ void free_stack(Stack *stack)
     }
 }
 
+/* Копирует значения в пустой стек и восстанавливает исходный порядок. */
 void copy_stack(Stack *source, Stack *copy)
 {
     Stack temp = {0};
@@ -67,6 +73,7 @@ void copy_stack(Stack *source, Stack *copy)
     }
 }
 
+/* Получает число по индексу от вершины и восстанавливает стек. */
 int get_value(Stack *stack, int index, int *value)
 {
     Stack temp = {0};

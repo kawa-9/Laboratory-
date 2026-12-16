@@ -1,5 +1,6 @@
 #include "stack.h"
 
+/* Вставляет каждое число на своё место с помощью временного стека. */
 void insertion_sort(Stack *stack)
 {
     Stack sorted = {0}, moved = {0};

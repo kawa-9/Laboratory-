@@ -2,6 +2,7 @@
 #include <ctype.h>
 #include "stack.h"
 
+/* Читает одно целое число и проверяет границы int. */
 int read_integer(FILE *file, int *ch, int *value)
 {
     int negative = *ch == '-';
@@ -26,6 +27,7 @@ int read_integer(FILE *file, int *ch, int *value)
     return 1;
 }
 
+/* Читает строку чисел из потока и формирует стек в порядке ввода. */
 int read_stack(FILE *file, Stack *top)
 {
     int ch = fgetc(file);
@@ -61,6 +63,7 @@ int read_stack(FILE *file, Stack *top)
     return OK;
 }
 
+/* Читает из stdin строку с одним целым числом. */
 int read_number(int *value)
 {
     Stack top = {0};
@@ -75,6 +78,7 @@ int read_number(int *value)
     return status;
 }
 
+/* Записывает числа в поток и восстанавливает порядок стека. */
 int write_stack_to_file(FILE *file, Stack *stack)
 {
     Stack temp = {0};
@@ -89,6 +93,7 @@ int write_stack_to_file(FILE *file, Stack *stack)
     return fputc('\n', file) != EOF && ok;
 }
 
+/* Выводит стек на экран или сообщает, что он пуст. */
 void show(Stack *stack)
 {
     int value;
@@ -100,6 +105,7 @@ void show(Stack *stack)
     write_stack_to_file(stdout, stack);
 }
 
+/* Выводит содержимое указанного файла на экран. */
 int show_file(char *name)
 {
     FILE *file = fopen(name, "r");
@@ -124,6 +130,7 @@ int show_file(char *name)
     return !ok;
 }
 
+/* Выводит заголовок и числа на экран и записывает их в файл. */
 int print_result(FILE *file, char *title, Stack *top)
 {
     puts(title);
@@ -131,6 +138,7 @@ int print_result(FILE *file, char *title, Stack *top)
     return fprintf(file, "%s\n", title) >= 0 && write_stack_to_file(file, top);
 }
 
+/* Записывает исходный ряд и результаты выбранных сортировок. */
 int save_result(Stack *top, int choice)
 {
     Stack second = {0};
@@ -169,6 +177,7 @@ int save_result(Stack *top, int choice)
     return ok;
 }
 
+/* Обрабатывает команды добавления, удаления и просмотра по индексу. */
 int stack_menu(void)
 {
     Stack top = {0};

@@ -3,6 +3,7 @@
 
 #define REPEATS 5
 
+/* Замеряет обе сортировки на одном файле и записывает средние времена. */
 int measure(FILE *csv, char *path, int n)
 {
     FILE *file = fopen(path, "r");
@@ -56,6 +57,7 @@ int measure(FILE *csv, char *path, int n)
     return fprintf(csv, "%d,%.6f,%.6f\n", n, insertion / REPEATS, merging / REPEATS) > 0;
 }
 
+/* Запускает замеры на восьми наборах и сохраняет их в times.csv. */
 int benchmark(void)
 {
     FILE *csv = fopen("times.csv", "w");

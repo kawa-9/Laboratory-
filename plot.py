@@ -7,6 +7,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 
+# Читает times.csv и сохраняет график сравнения в graph.png.
 def main():
     root = Path(__file__).resolve().parent
     with (root / "times.csv").open(newline="", encoding="utf-8") as file:

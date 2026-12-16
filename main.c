@@ -2,6 +2,7 @@
 #include <string.h>
 #include "stack.h"
 
+/* Обрабатывает --file и управляет главным меню. */
 int main(int argc, char **argv)
 {
     if (argc == 3 && strcmp(argv[1], "--file") == 0)

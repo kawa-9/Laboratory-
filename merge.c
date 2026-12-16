@@ -1,5 +1,6 @@
 #include "stack.h"
 
+/* Рекурсивно сортирует две части стека и сливает их по возрастанию. */
 void merge_sort(Stack *stack)
 {
     Stack left = {0}, right = {0}, merged = {0};
