@@ -21,5 +21,6 @@ int read_stack(FILE *file, Stack *stack);
 int read_number(int *value);
 int show_file(char *name);
 int save_result(Stack *stack, int choice);
+int stack_menu(void);
 int benchmark(void);
 #endif

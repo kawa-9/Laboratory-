@@ -168,3 +168,46 @@ int save_result(Stack *top, int choice)
         remove("result.tmp");
     return ok;
 }
+
+int stack_menu(void)
+{
+    Stack top = {0};
+    int choice, value, status;
+
+    while (1) {
+        puts("1 — добавить на вершину, 2 — снять вершину, 3 — получить по индексу, 0 — назад");
+        status = read_number(&choice);
+        if (status == END_INPUT || status == ERROR_INPUT)
+            break;
+        if (status != OK || choice < 0 || choice > 3) {
+            puts("Выберите пункт от 0 до 3.");
+            continue;
+        }
+        if (choice == 0)
+            break;
+        if (choice == 1 || choice == 3) {
+            puts(choice == 1 ? "Введите число:" : "Введите индекс от 0:");
+            status = read_number(&value);
+            if (status == END_INPUT || status == ERROR_INPUT)
+                break;
+            if (status != OK) {
+                puts("Введите одно целое число.");
+                continue;
+            }
+        }
+        if (choice == 1) {
+            push(&top, value);
+        } else if (choice == 2) {
+            if (pop(&top, &value))
+                printf("Удалено: %d\n", value);
+        } else {
+            if (get_value(&top, value, &value))
+                printf("Элемент: %d\n", value);
+            else
+                puts("Такого индекса нет.");
+        }
+        show(&top);
+    }
+    free_stack(&top);
+    return status;
+}

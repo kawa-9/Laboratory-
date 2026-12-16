@@ -1,17 +1,14 @@
 CC = clang
 CFLAGS = -std=c11 -O2 -Wall -Wextra -Wpedantic
-CPPFLAGS = -Istack -Imenu
-OBJECTS = main.o menu/menu.o stack/stack.o io/io.o sorts/insertion.o sorts/merge.o benchmarking/benchmark.o
+OBJECTS = main.o stack.o io.o insertion.o merge.o benchmark.o
 
 all: lab3
 
 lab3: $(OBJECTS)
 	$(CC) $(CFLAGS) $(OBJECTS) -o $@
 
-main.o menu/menu.o: menu/menu.h
-
-%.o: %.c stack/stack.h
-	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+%.o: %.c stack.h
+	$(CC) $(CFLAGS) -c $< -o $@
 
 run: lab3
 	./lab3
