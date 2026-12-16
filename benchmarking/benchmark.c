@@ -6,7 +6,8 @@
 int measure(FILE *csv, char *path, int n)
 {
     FILE *file = fopen(path, "r");
-    OBJ *first = NULL, *second = NULL;
+    Stack first = {0}, second = {0};
+    int a, b, count;
     clock_t start, middle, finish;
     double insertion = 0, merging = 0;
     int i, ok = 1;
@@ -14,23 +15,30 @@ int measure(FILE *csv, char *path, int n)
         return 0;
     for (i = 0; i < REPEATS; i++) {
         rewind(file);
-        if (read_stack(file, &first) != OK ||
-            get_element(first, n - 1) == NULL || get_element(first, n) != NULL) {
+        if (read_stack(file, &first) != OK) {
             ok = 0;
             break;
         }
-        second = copy_stack(first);
-        if (second == NULL) {
-            ok = 0;
-            break;
-        }
+        copy_stack(&first, &second);
         start = clock();
-        first = insertion_sort(first);
+        insertion_sort(&first);
         middle = clock();
-        second = merge_sort(second);
+        merge_sort(&second);
         finish = clock();
         if (start == (clock_t)-1 || middle == (clock_t)-1 ||
-            finish == (clock_t)-1 || !equal_stacks(first, second)) {
+            finish == (clock_t)-1) {
+            ok = 0;
+            break;
+        }
+        count = 0;
+        while (pop(&first, &a)) {
+            if (!pop(&second, &b) || a != b) {
+                ok = 0;
+                break;
+            }
+            count++;
+        }
+        if (!ok || count != n || pop(&second, &b)) {
             ok = 0;
             break;
         }

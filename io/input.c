@@ -26,12 +26,13 @@ int read_integer(FILE *file, int *ch, int *value)
     return 1;
 }
 
-int read_stack(FILE *file, OBJ **top)
+int read_stack(FILE *file, Stack *top)
 {
     int ch = fgetc(file);
     int number;
-    OBJ *node;
-    *top = NULL;
+    Stack temp = {0};
+    int any = 0;
+
     if (ch == EOF)
         return ferror(file) ? ERROR_INPUT : END_INPUT;
 
@@ -43,37 +44,33 @@ int read_stack(FILE *file, OBJ **top)
         if (!read_integer(file, &ch, &number)) {
             while (ch != '\n' && ch != EOF)
                 ch = fgetc(file);
-            free_stack(top);
+            free_stack(&temp);
             return ferror(file) ? ERROR_INPUT : INVALID;
         }
-        node = push(*top, number);
-        if (node == NULL) {
-            free_stack(top);
-            return ERROR_INPUT;
-        }
-        *top = node;
+        push(&temp, number);
+        any = 1;
     }
     if (ferror(file)) {
-        free_stack(top);
+        free_stack(&temp);
         return ERROR_INPUT;
     }
-    if (*top == NULL)
+    if (!any)
         return INVALID;
 
-    *top = reverse_stack(*top);
+    transfer(&temp, top);
     return OK;
 }
 
 int read_number(int *value)
 {
-    OBJ *top = NULL;
+    Stack top = {0};
+    int extra;
     int status = read_stack(stdin, &top);
     if (status != OK)
         return status;
-    if (top->next != NULL)
+    pop(&top, value);
+    if (pop(&top, &extra))
         status = INVALID;
-    else
-        *value = top->data;
     free_stack(&top);
     return status;
 }

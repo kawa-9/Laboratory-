@@ -1,23 +1,28 @@
 #include "stack.h"
 
-int write_stack_to_file(FILE *file, OBJ *top)
+int write_stack_to_file(FILE *file, Stack *stack)
 {
-    while (top != NULL) {
-        if (fprintf(file, "%d", top->data) < 0)
-            return 0;
-        top = top->next;
-        if (top != NULL && fputc(' ', file) == EOF)
-            return 0;
+    Stack temp = {0};
+    int value, first = 1, ok = 1;
+    while (pop(stack, &value)) {
+        if (fprintf(file, first ? "%d" : " %d", value) < 0)
+            ok = 0;
+        first = 0;
+        push(&temp, value);
     }
-    return fputc('\n', file) != EOF;
+    transfer(&temp, stack);
+    return fputc('\n', file) != EOF && ok;
 }
 
-void show(OBJ *top)
+void show(Stack *stack)
 {
-    if (top == NULL)
+    int value;
+    if (!pop(stack, &value)) {
         puts("Стек пуст.");
-    else
-        write_stack_to_file(stdout, top);
+        return;
+    }
+    push(stack, value);
+    write_stack_to_file(stdout, stack);
 }
 
 int show_file(char *name)
@@ -44,46 +49,40 @@ int show_file(char *name)
     return !ok;
 }
 
-int print_result(FILE *file, char *title, OBJ *top)
+int print_result(FILE *file, char *title, Stack *top)
 {
     puts(title);
     show(top);
     return fprintf(file, "%s\n", title) >= 0 && write_stack_to_file(file, top);
 }
 
-int save_result(OBJ *top, int choice)
+int save_result(Stack *top, int choice)
 {
-    OBJ *second = NULL;
+    Stack second = {0};
     FILE *file;
     int ok;
 
-    if (choice == 3) {
-        second = copy_stack(top);
-        if (second == NULL) {
-            free_stack(&top);
-            return 0;
-        }
-    }
+    if (choice == 3)
+        copy_stack(top, &second);
     file = fopen("result.tmp", "w");
     if (file == NULL) {
-        free_stack(&top);
+        free_stack(top);
         free_stack(&second);
         return 0;
     }
     ok = print_result(file, "Исходный ряд:", top);
     if (choice == 2) {
-        top = merge_sort(top);
+        merge_sort(top);
         ok = ok && print_result(file, "Слияние:", top);
     } else {
-        top = insertion_sort(top);
+        insertion_sort(top);
         ok = ok && print_result(file, "Прямое включение:", top);
     }
     if (choice == 3) {
-        second = merge_sort(second);
-        ok = ok && equal_stacks(top, second);
-        ok = ok && print_result(file, "Слияние:", second);
+        merge_sort(&second);
+        ok = ok && print_result(file, "Слияние:", &second);
     }
-    free_stack(&top);
+    free_stack(top);
     free_stack(&second);
     if (fclose(file) != 0)
         ok = 0;
