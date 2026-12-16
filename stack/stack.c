@@ -1,26 +1,39 @@
 #include <stdlib.h>
 #include "stack.h"
 
-struct Node {
+typedef struct Node {
     int value;
     struct Node *next;
-};
+} StackNode;
+
+static StackNode *stack_node_create(int value)
+{
+    StackNode *new_node;
+
+    new_node = malloc(sizeof(StackNode));
+    if (new_node == NULL)
+        return NULL;
+
+    new_node->value = value;
+    new_node->next = NULL;
+
+    return new_node;
+}
 
 void push(Stack *stack, int value)
 {
-    struct Node *node = calloc(1, sizeof(*node));
+    StackNode *node = stack_node_create(value);
     if (node == NULL) {
         fputs("Недостаточно памяти.\n", stderr);
         exit(EXIT_FAILURE);
     }
-    node->value = value;
     node->next = stack->head;
     stack->head = node;
 }
 
 int pop(Stack *stack, int *value)
 {
-    struct Node *node = stack->head;
+    StackNode *node = stack->head;
     if (node == NULL)
         return 0;
     *value = node->value;

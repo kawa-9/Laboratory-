@@ -1,7 +1,7 @@
 CC = clang
 CFLAGS = -std=c11 -O2 -Wall -Wextra -Wpedantic
 CPPFLAGS = -Istack -Imenu
-OBJECTS = main.o menu/menu.o stack/stack.o io/input.o io/output.o sorts/insertion.o sorts/merge.o benchmarking/benchmark.o
+OBJECTS = main.o menu/menu.o stack/stack.o io/io.o sorts/insertion.o sorts/merge.o benchmarking/benchmark.o
 
 all: lab3
 
