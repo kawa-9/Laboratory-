@@ -1,6 +1,6 @@
 CC = clang
 CFLAGS = -std=c11 -O2 -Wall -Wextra -Wpedantic
-OBJECTS = main.o stack.o io.o insertion.o merge.o benchmark.o
+OBJECTS = main.o stack.o io.o sorts.o benchmark.o
 
 all: lab3
 

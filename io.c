@@ -1,5 +1,7 @@
+#include <errno.h>
 #include <limits.h>
 #include <ctype.h>
+#include <string.h>
 #include "stack.h"
 
 /* Читает одно целое число и проверяет границы int. */
@@ -108,15 +110,23 @@ void show(Stack *stack)
 /* Выводит содержимое указанного файла на экран. */
 int show_file(char *name)
 {
+    char *filename = strrchr(name, '/');
+    int is_result = strcmp(filename ? filename + 1 : name, "result.txt") == 0;
     FILE *file = fopen(name, "r");
     int ch, ok;
     if (file == NULL) {
-        perror(name);
+        if (is_result && errno == ENOENT)
+            fputs("Результатов пока нет. Сначала запустите ./lab3 и выполните сортировку (пункт 1, 2 или 3).\n", stderr);
+        else
+            perror(name);
         return 1;
     }
     ch = fgetc(file);
     if (ch == EOF) {
-        fprintf(stderr, "Файл пуст или недоступен для чтения.\n");
+        if (is_result && !ferror(file))
+            fputs("Файл result.txt пуст. Сначала запустите ./lab3 и выполните сортировку.\n", stderr);
+        else
+            fputs("Файл пуст или недоступен для чтения.\n", stderr);
         fclose(file);
         return 1;
     }
