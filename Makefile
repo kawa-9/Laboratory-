@@ -1,19 +1,24 @@
-CC = clang
-CFLAGS = -std=c11 -O2 -Wall -Wextra -Wpedantic
-OBJECTS = main.o stack.o io.o sorts.o benchmark.o
+.PHONY: all run clean
 
 all: lab3
 
-lab3: $(OBJECTS)
-	$(CC) $(CFLAGS) $(OBJECTS) -o $@
+lab3: main.o stack.o sort.o stack_in_out.o benchmark.o
+	clang main.o stack.o sort.o stack_in_out.o benchmark.o -o lab3
 
-%.o: %.c stack.h
-	$(CC) $(CFLAGS) -c $< -o $@
+main.o: main.c stack.h
+	clang -c main.c -o main.o
+
+stack.o: stack.c stack.h
+	clang -c stack.c -o stack.o
+sort.o: sort.c stack.h insertion_sort.h merge_sort.h
+	clang -c sort.c -o sort.o
+stack_in_out.o: stack_in_out.c stack.h insertion_sort.h merge_sort.h benchmark.h
+	clang -c stack_in_out.c -o stack_in_out.o
+benchmark.o: benchmark.c benchmark.h stack.h insertion_sort.h merge_sort.h
+	clang -c benchmark.c -o benchmark.o
 
 run: lab3
 	./lab3
 
 clean:
-	rm -f $(OBJECTS) lab3
-
-.PHONY: all run clean
+	rm -f main.o stack.o sort.o stack_in_out.o benchmark.o lab3

@@ -1,80 +1,81 @@
+#include <stdio.h>
 #include <time.h>
-#include "stack.h"
+#include "benchmark.h"
+#include "insertion_sort.h"
+#include "merge_sort.h"
 
-#define REPEATS 5
-
-/* Замеряет обе сортировки на одном файле и записывает средние времена. */
-int measure(FILE *csv, char *path, int n)
+// Для обоих методов берём одни и те же числа.
+static int measure(FILE *result, const char *name, int n, int repeats)
 {
-    FILE *file = fopen(path, "r");
-    Stack first = {0}, second = {0};
-    int a, b, count;
-    clock_t start, middle, finish;
-    double insertion = 0, merging = 0;
-    int i, ok = 1;
-    if (file == NULL)
+    FILE *file = fopen(name, "r");
+    if (file == NULL) {
+        perror(name);
         return 0;
-    for (i = 0; i < REPEATS; i++) {
-        rewind(file);
-        if (read_stack(file, &first) != OK) {
-            ok = 0;
-            break;
-        }
-        copy_stack(&first, &second);
-        start = clock();
-        insertion_sort(&first);
-        middle = clock();
-        merge_sort(&second);
-        finish = clock();
-        if (start == (clock_t)-1 || middle == (clock_t)-1 ||
-            finish == (clock_t)-1) {
-            ok = 0;
-            break;
-        }
-        count = 0;
-        while (pop(&first, &a)) {
-            if (!pop(&second, &b) || a != b) {
-                ok = 0;
-                break;
-            }
-            count++;
-        }
-        if (!ok || count != n || pop(&second, &b)) {
-            ok = 0;
-            break;
-        }
-        insertion += 1000.0 * (middle - start) / CLOCKS_PER_SEC;
-        merging += 1000.0 * (finish - middle) / CLOCKS_PER_SEC;
-        free_stack(&first);
-        free_stack(&second);
     }
-    free_stack(&first);
-    free_stack(&second);
+
+    double insertion = 0;
+    double merge_time = 0;
+
+    for (int i = 0; i < repeats; i++) {
+        StackNode *first = NULL;
+        StackNode *second = NULL;
+
+        for (int j = 0; j < n; j++) {
+            int value;
+            if (fscanf(file, "%d", &value) != 1) {
+                while (stack_pop(&first, NULL)) {}
+                while (stack_pop(&second, NULL)) {}
+                fclose(file);
+                return 0;
+            }
+            stack_push(&first, value);
+            stack_push(&second, value);
+        }
+
+        // Измеряем только время сортировок.
+        clock_t start = clock();
+        insertion_sort(&first);
+        clock_t middle = clock();
+        merge_sort(&second);
+        clock_t end = clock();
+
+        insertion += middle - start;
+        merge_time += end - middle;
+
+        while (stack_pop(&first, NULL)) {}
+        while (stack_pop(&second, NULL)) {}
+    }
     fclose(file);
-    if (!ok)
-        return 0;
-    printf("%d: %.4f мс / %.4f мс\n", n, insertion / REPEATS, merging / REPEATS);
-    return fprintf(csv, "%d,%.6f,%.6f\n", n, insertion / REPEATS, merging / REPEATS) > 0;
+
+    // Количество чисел и среднее время каждого метода в миллисекундах.
+    insertion = insertion * 1000 / CLOCKS_PER_SEC / repeats;
+    merge_time = merge_time * 1000 / CLOCKS_PER_SEC / repeats;
+    return fprintf(result, "%d %.6f %.6f\n", n, insertion, merge_time) > 0;
 }
 
-/* Запускает замеры на восьми наборах и сохраняет их в times.csv. */
 int benchmark(void)
 {
-    FILE *csv = fopen("times.csv", "w");
-    int ok;
-    if (csv == NULL)
+    FILE *result = fopen("times.txt", "w");
+    if (result == NULL) {
+        perror("times.txt");
         return 0;
-    puts("Количество чисел: прямое включение / слияние");
-    ok = fputs("n,insertion_ms,merge_ms\n", csv) != EOF
-      && measure(csv, "test_1000.txt", 1000)
-      && measure(csv, "test_2000.txt", 2000)
-      && measure(csv, "test_3000.txt", 3000)
-      && measure(csv, "test_4000.txt", 4000)
-      && measure(csv, "test_5000.txt", 5000)
-      && measure(csv, "test_6000.txt", 6000)
-      && measure(csv, "test_7000.txt", 7000)
-      && measure(csv, "test_8000.txt", 8000);
-    if (fclose(csv) != 0)
-        ok = 0;
+    }
+
+    // В файле 5000 чисел, поэтому хватает на 99 наборов по 48 чисел.
+    for (int n = 4; n <= 48; n += 4) {
+        if (!measure(result, "array_5000.txt", n, 99)) {
+            fclose(result);
+            return 0;
+        }
+    }
+
+    int ok = measure(result, "array_500.txt", 500, 1)
+          && measure(result, "array_1000.txt", 1000, 1)
+          && measure(result, "array_2000.txt", 2000, 1)
+          && measure(result, "array_3000.txt", 3000, 1)
+          && measure(result, "array_4000.txt", 4000, 1)
+          && measure(result, "array_5000.txt", 5000, 1);
+
+    if (fclose(result) != 0) { return 0; }
     return ok;
 }
