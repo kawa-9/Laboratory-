@@ -23,8 +23,8 @@ for column, name in [(1, "Прямое включение"), (2, "Слияние
 small.set_title("Малые наборы (среднее за 99 замеров)")
 small.set_ylabel("Время, мкс")
 large.set_title("Большие наборы (один замер)")
-large.set_ylabel("Время, мс")
-large.set_ylim(bottom=0)
+large.set_ylabel("Время, мс (логарифмическая шкала)")
+large.set_yscale("log")
 
 for ax in (small, large):
     ax.set_xlabel("Количество чисел")
