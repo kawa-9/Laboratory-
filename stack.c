@@ -1,11 +1,6 @@
 #include <stdlib.h>
 #include "stack.h"
 
-struct StackNode {
-    int value;
-    StackNode *next;
-};
-
 static StackNode *stack_node_create(int value)
 {
     StackNode *new_node;

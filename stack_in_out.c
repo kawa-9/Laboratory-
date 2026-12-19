@@ -1,4 +1,3 @@
-#include "benchmark.h"
 #include "stack.h"
 #include "insertion_sort.h"
 #include "merge_sort.h"

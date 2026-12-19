@@ -12,9 +12,9 @@ stack.o: stack.c stack.h
 	clang -c stack.c -o stack.o
 sort.o: sort.c stack.h insertion_sort.h merge_sort.h
 	clang -c sort.c -o sort.o
-stack_in_out.o: stack_in_out.c stack.h insertion_sort.h merge_sort.h benchmark.h
+stack_in_out.o: stack_in_out.c stack.h insertion_sort.h merge_sort.h
 	clang -c stack_in_out.c -o stack_in_out.o
-benchmark.o: benchmark.c benchmark.h stack.h insertion_sort.h merge_sort.h
+benchmark.o: benchmark.c stack.h insertion_sort.h merge_sort.h
 	clang -c benchmark.c -o benchmark.o
 
 run: lab3
