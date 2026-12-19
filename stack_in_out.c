@@ -1,3 +1,5 @@
+#include <stdio.h>
+#include "stack_in_out.h"
 #include "stack.h"
 #include "insertion_sort.h"
 #include "merge_sort.h"
@@ -5,6 +7,13 @@
 #include <ctype.h>
 #include <limits.h>
 #include <string.h>
+
+int benchmark(void);
+
+void memory_error(void){
+    fprintf(stderr, "Недостаточно памяти\n");
+    exit(EXIT_FAILURE);
+}
 
 static void clear_input(void){
     int ch;
@@ -57,7 +66,7 @@ int show_file(int argc, char **argv){
 }
 
 /// Читаем по одному числу до конца строки, сразу добавляя его в стек.
-static int stack_from_stream(FILE *stream, StackNode **top){
+static int stack_from_stream(FILE *stream, OBJ **top){
     int ch = fgetc(stream);
     int error = 0;
 
@@ -92,7 +101,7 @@ static int stack_from_stream(FILE *stream, StackNode **top){
             error = 1;
             break;
         }
-        stack_push(top, (int)number);
+        if (stack_push(top, (int)number) != 0) { memory_error(); }
     }
 
     /// При ошибке пропускаем остаток строки и очищаем стек.
@@ -100,29 +109,29 @@ static int stack_from_stream(FILE *stream, StackNode **top){
         while (ch != '\n' && ch != EOF){
             ch = fgetc(stream);
         }
-        while (stack_pop(top, NULL)){}
+        while (stack_pop(top, NULL) == 0){}
         return 0;
     }
     return *top != NULL;
 }
 
 // При переносе во второй стек первым оказывается первое введённое число.
-static void write_stack_to_file(FILE *file, StackNode **top){
-    StackNode *temp = NULL;
+static void write_stack_to_file(FILE *file, OBJ **top){
+    OBJ *temp = NULL;
     int value;
-    while (stack_pop(top, &value)){
-        stack_push(&temp, value);
+    while (stack_pop(top, &value) == 0){
+        if (stack_push(&temp, value) != 0) { memory_error(); }
     }
-    while (stack_pop(&temp, &value)){
+    while (stack_pop(&temp, &value) == 0){
         fprintf(file, "%d%c", value, temp ? ' ' : '\n');
-        stack_push(top, value);
+        if (stack_push(top, value) != 0) { memory_error(); }
     }
 }
 
 // Отсортированные числа выводим сразу на экран и в файл.
-static void show(FILE *file, StackNode **top){
+static void show(FILE *file, OBJ **top){
     int value;
-    while (stack_pop(top, &value)){
+    while (stack_pop(top, &value) == 0){
         printf("%d\n", value);
         fprintf(file, "%d%c", value, *top ? ' ' : '\n');
     }
@@ -140,7 +149,7 @@ void run_choice(int choice){
         return;
     }
 
-    StackNode *top = NULL;
+    OBJ *top = NULL;
     if (!stack_from_stream(stdin, &top)){
         puts("Ошибка ввода");
         return;
@@ -148,7 +157,7 @@ void run_choice(int choice){
     FILE *file = fopen("result.txt", "w");
     if (file == NULL){
         perror("result.txt");
-        while (stack_pop(&top, NULL)){}
+        while (stack_pop(&top, NULL) == 0){}
         return;
     }
     fputs("Неотсортированная последовательность\n", file);

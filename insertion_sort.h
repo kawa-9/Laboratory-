@@ -3,6 +3,6 @@
 
 #include "stack.h"
 
-void insertion_sort(StackNode **top);
+void insertion_sort(OBJ **top);
 
 #endif

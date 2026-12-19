@@ -1,46 +1,30 @@
 #include <stdlib.h>
 #include "stack.h"
 
-static StackNode *stack_node_create(int value)
+// Добавление элемента на вершину стека.
+int stack_push(OBJ **top, int value)
 {
-    StackNode *new_node;
+    if (top == NULL) { return 1; }
 
-    new_node = malloc(sizeof(StackNode));
+    OBJ *item = calloc(1, sizeof(OBJ));
+    if (item == NULL) { return 1; }
 
-    if (new_node == NULL) { return NULL; }
-
-    new_node->value = value;
-    new_node->next = NULL;
-
-    return new_node;
+    item->data = value;
+    item->next = *top;
+    *top = item;
+    return 0;
 }
 
-void stack_push(StackNode **top, int value)
+// Извлечение значения верхнего элемента стека.
+int stack_pop(OBJ **top, int *value)
 {
-    StackNode *new_node;
+    if (top == NULL || *top == NULL) { return 1; }
 
-    new_node = stack_node_create(value);
-    if (new_node == NULL) {
-        fprintf(stderr, "Недостаточно памяти\n");
-        exit(EXIT_FAILURE);
-    }
-
-    new_node->next = *top;
-    *top = new_node;
-}
-
-int stack_pop(StackNode **top, int *value)
-{
-    StackNode *temp;
-
-    if (top == NULL || *top == NULL) { return 0; }
-
-    temp = *top;
+    OBJ *temp = *top;
     if (value != NULL) {
-        *value = temp->value;
+        *value = temp->data;
     }
     *top = temp->next;
     free(temp);
-
-    return 1;
+    return 0;
 }

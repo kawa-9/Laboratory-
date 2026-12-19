@@ -3,7 +3,7 @@
 
 #include "stack.h"
 
-void merge(StackNode **result, StackNode **left, StackNode **right);
-void merge_sort(StackNode **top);
+void merge(OBJ **result, OBJ **left, OBJ **right);
+void merge_sort(OBJ **top);
 
 #endif

@@ -1,47 +1,49 @@
+#include <stddef.h>
+#include "stack_in_out.h"
 #include "merge_sort.h"
 
-void merge(StackNode **result, StackNode **left, StackNode **right){
-    StackNode *temp=NULL;
+void merge(OBJ **result, OBJ **left, OBJ **right){
+    OBJ *temp=NULL;
     int l_val,r_val;
-    int has_l=stack_pop(left, &l_val);
-    int has_r=stack_pop(right, &r_val);
+    int has_l=stack_pop(left, &l_val) == 0;
+    int has_r=stack_pop(right, &r_val) == 0;
     while (has_l && has_r) {
         if (l_val<=r_val) {
-            stack_push(&temp,l_val);
-            has_l=stack_pop(left, &l_val);
+            if (stack_push(&temp, l_val) != 0) { memory_error(); }
+            has_l=stack_pop(left, &l_val) == 0;
         } else {
-            stack_push(&temp,r_val);
-            has_r=stack_pop(right, &r_val);
+            if (stack_push(&temp, r_val) != 0) { memory_error(); }
+            has_r=stack_pop(right, &r_val) == 0;
         }
     }
     while (has_l){
-        stack_push(&temp,l_val);
-        has_l=stack_pop(left, &l_val);
+        if (stack_push(&temp, l_val) != 0) { memory_error(); }
+        has_l=stack_pop(left, &l_val) == 0;
     }
     while (has_r){
-        stack_push(&temp, r_val);
-        has_r=stack_pop(right, &r_val);
+        if (stack_push(&temp, r_val) != 0) { memory_error(); }
+        has_r=stack_pop(right, &r_val) == 0;
     }
-    while (stack_pop(&temp,&l_val)){
-        stack_push(result, l_val);
+    while (stack_pop(&temp, &l_val) == 0){
+        if (stack_push(result, l_val) != 0) { memory_error(); }
     }
 }
 /// cортировка стека слиянием
-void merge_sort(StackNode **top){
-    StackNode *left=NULL;
-    StackNode *right=NULL;
+void merge_sort(OBJ **top){
+    OBJ *left=NULL;
+    OBJ *right=NULL;
     int val;
 
-    while (stack_pop(top,&val)){
-        stack_push(&left,val);
-        if (stack_pop(top,&val)){
-            stack_push(&right,val);
+    while (stack_pop(top, &val) == 0){
+        if (stack_push(&left, val) != 0) { memory_error(); }
+        if (stack_pop(top, &val) == 0){
+            if (stack_push(&right, val) != 0) { memory_error(); }
         }
     }
 
     if (right==NULL){
-        if (stack_pop(&left,&val)){
-            stack_push(top,val);
+        if (stack_pop(&left, &val) == 0){
+            if (stack_push(top, val) != 0) { memory_error(); }
         }
         return;
     }

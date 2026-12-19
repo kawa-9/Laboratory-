@@ -17,19 +17,18 @@ static int measure(FILE *result, const char *name, int n, int repeats)
     double merge_time = 0;
 
     for (int i = 0; i < repeats; i++) {
-        StackNode *first = NULL;
-        StackNode *second = NULL;
+        OBJ *first = NULL;
+        OBJ *second = NULL;
 
         for (int j = 0; j < n; j++) {
             int value;
-            if (fscanf(file, "%d", &value) != 1) {
-                while (stack_pop(&first, NULL)) {}
-                while (stack_pop(&second, NULL)) {}
+            if (fscanf(file, "%d", &value) != 1 ||
+                stack_push(&first, value) != 0 || stack_push(&second, value) != 0) {
+                while (stack_pop(&first, NULL) == 0) {}
+                while (stack_pop(&second, NULL) == 0) {}
                 fclose(file);
                 return 0;
             }
-            stack_push(&first, value);
-            stack_push(&second, value);
         }
 
         // Измеряем только время сортировок.
@@ -42,8 +41,8 @@ static int measure(FILE *result, const char *name, int n, int repeats)
         insertion += middle - start;
         merge_time += end - middle;
 
-        while (stack_pop(&first, NULL)) {}
-        while (stack_pop(&second, NULL)) {}
+        while (stack_pop(&first, NULL) == 0) {}
+        while (stack_pop(&second, NULL) == 0) {}
     }
     fclose(file);
 
